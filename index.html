@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>双人术行</title>
+  <style>
+    :root {
+      --ink: #2f2b25;
+      --paper: #fff8e8;
+      --sky: #9ed7ff;
+      --sun: #ffd35a;
+      --leaf: #51b36b;
+      --coral: #ff7d67;
+      --aqua: #35b8c8;
+      --violet: #8572e6;
+      --shadow: rgba(47, 43, 37, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Arial Rounded MT Bold", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 211, 90, 0.9) 0 58px, transparent 60px),
+        linear-gradient(180deg, #8ed3ff 0%, #d7f2ff 52%, #ffe9a8 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      top: 78px;
+      height: 140px;
+      background:
+        radial-gradient(ellipse at 18% 70%, rgba(255,255,255,0.85) 0 70px, transparent 72px),
+        radial-gradient(ellipse at 76% 30%, rgba(255,255,255,0.75) 0 88px, transparent 91px);
+      opacity: 0.9;
+    }
+
+    body::after {
+      bottom: 0;
+      height: 118px;
+      background:
+        radial-gradient(ellipse at 15% 96%, #4cbd6b 0 118px, transparent 120px),
+        radial-gradient(ellipse at 51% 100%, #68cf78 0 126px, transparent 128px),
+        radial-gradient(ellipse at 87% 96%, #45ad63 0 110px, transparent 112px);
+    }
+
+    .app {
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      padding: 20px clamp(12px, 2vw, 28px) 28px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(40px, 5vw, 72px);
+      line-height: 0.95;
+      letter-spacing: 0;
+      font-weight: 900;
+      text-shadow: 0 5px 0 rgba(255,255,255,0.9), 0 10px 0 rgba(47,43,37,0.09);
+      white-space: nowrap;
+    }
+
+    .mascot {
+      width: clamp(64px, 8vw, 112px);
+      aspect-ratio: 1;
+      border: 7px solid var(--ink);
+      border-radius: 50%;
+      background: var(--sun);
+      position: relative;
+      box-shadow: 0 10px 0 var(--shadow);
+    }
+
+    .mascot::before {
+      content: "";
+      position: absolute;
+      width: 48%;
+      height: 18%;
+      left: 26%;
+      top: 56%;
+      border-bottom: 7px solid var(--ink);
+      border-radius: 0 0 999px 999px;
+    }
+
+    .mascot::after {
+      content: "";
+      position: absolute;
+      left: 24%;
+      top: 33%;
+      width: 13%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 32px 0 0 var(--ink);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(112px, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+      grid-column: 1 / -1;
+      padding: 14px;
+      background: rgba(255, 248, 232, 0.92);
+      border: 5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 10px 0 var(--shadow);
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    select,
+    input {
+      width: 100%;
+      min-height: 46px;
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 10px;
+      background: white;
+      color: var(--ink);
+      font-size: 21px;
+      font-weight: 900;
+      outline: none;
+      box-shadow: inset 0 -4px 0 rgba(47,43,37,0.08);
+    }
+
+    input[type="number"] {
+      text-align: center;
+    }
+
+    .start-btn {
+      min-height: 62px;
+      border: 5px solid var(--ink);
+      border-radius: 16px;
+      padding: 0 22px;
+      background: var(--coral);
+      color: white;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #a9493a, 0 12px 0 var(--shadow);
+      white-space: nowrap;
+      transform: translateY(0);
+    }
+
+    .start-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #a9493a, 0 7px 0 var(--shadow);
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(12px, 2vw, 22px);
+      min-height: 680px;
+    }
+
+    .player {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 680px;
+      overflow: hidden;
+      background: rgba(255, 248, 232, 0.86);
+      border: 6px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 0 13px 0 var(--shadow);
+      transition: filter 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .player.one {
+      background: linear-gradient(180deg, rgba(255,248,232,0.92), rgba(255,232,188,0.9));
+    }
+
+    .player.two {
+      background: linear-gradient(180deg, rgba(255,248,232,0.92), rgba(205,241,255,0.9));
+    }
+
+    .player.winner {
+      transform: translateY(-6px);
+      box-shadow: 0 0 0 10px rgba(255, 211, 90, 0.78), 0 18px 0 rgba(47,43,37,0.18);
+      filter: saturate(1.22) brightness(1.04);
+    }
+
+    .player.loser::after,
+    .game-ended .arena.tie .player::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(80, 80, 80, 0.36);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .player-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      border-bottom: 5px solid var(--ink);
+      background: rgba(255,255,255,0.72);
+      z-index: 3;
+    }
+
+    .name-input {
+      font-size: clamp(22px, 2.3vw, 34px);
+      min-height: 58px;
+      background: #fff;
+    }
+
+    .score {
+      min-width: 118px;
+      border: 5px solid var(--ink);
+      border-radius: 16px;
+      padding: 6px 12px;
+      background: var(--leaf);
+      color: white;
+      font-size: clamp(28px, 3.2vw, 46px);
+      font-weight: 900;
+      text-align: center;
+      box-shadow: inset 0 -6px 0 rgba(47,43,37,0.13);
+    }
+
+    .score.bump {
+      animation: scoreBump 0.32s ease;
+    }
+
+    .fall-zone {
+      position: relative;
+      overflow: hidden;
+      min-height: 390px;
+      background:
+        linear-gradient(90deg, transparent calc(50% - 2px), rgba(47,43,37,0.08) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 26px, transparent 26px 52px);
+    }
+
+    .question {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translate(-50%, 0);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: max-content;
+      max-width: calc(100% - 26px);
+      min-width: 150px;
+      height: 78px;
+      padding: 0 22px;
+      border: 6px solid var(--ink);
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 9px 0 rgba(47,43,37,0.18);
+      font-size: clamp(31px, 4vw, 56px);
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      z-index: 2;
+      transition: background 0.12s ease, box-shadow 0.12s ease;
+      animation: questionDropIn 0.28s ease;
+    }
+
+    .question.correct {
+      background: #8df0a1;
+      box-shadow: 0 9px 0 rgba(47,43,37,0.18), 0 0 0 10px rgba(141, 240, 161, 0.35);
+    }
+
+    .float-score,
+    .miss-mark {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      font-size: clamp(34px, 5vw, 64px);
+      font-weight: 900;
+      pointer-events: none;
+      text-shadow: 0 5px 0 rgba(255,255,255,0.82);
+      white-space: nowrap;
+    }
+
+    .float-score {
+      color: var(--leaf);
+      animation: floatScore 0.72s ease-out forwards;
+    }
+
+    .miss-mark {
+      color: #777;
+      animation: missFade 0.58s ease-out forwards;
+    }
+
+    .spark {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border: 4px solid var(--ink);
+      border-radius: 50%;
+      background: var(--sun);
+      left: var(--x);
+      top: var(--y);
+      z-index: 5;
+      pointer-events: none;
+      animation: sparkFly 0.62s ease-out forwards;
+    }
+
+    .typed {
+      color: var(--coral);
+      min-width: 0.7em;
+      text-align: left;
+    }
+
+    .timer-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(47,43,37,0.08);
+      border-top: 4px solid rgba(47,43,37,0.1);
+      border-bottom: 4px solid rgba(47,43,37,0.1);
+      font-size: clamp(25px, 3vw, 44px);
+      font-weight: 900;
+      z-index: 3;
+    }
+
+    .timer-pill {
+      min-width: 108px;
+      padding: 4px 14px;
+      border: 5px solid var(--ink);
+      border-radius: 16px;
+      background: var(--violet);
+      color: white;
+      text-align: center;
+      box-shadow: inset 0 -5px 0 rgba(47,43,37,0.14);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px;
+      background: rgba(255,255,255,0.58);
+      border-top: 5px solid var(--ink);
+      z-index: 3;
+    }
+
+    .key {
+      min-height: 64px;
+      border: 5px solid var(--ink);
+      border-radius: 16px;
+      background: var(--aqua);
+      color: white;
+      font-size: clamp(26px, 3vw, 44px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #247c86;
+    }
+
+    .key.clear {
+      background: #f2b341;
+      box-shadow: 0 7px 0 #a46d18;
+    }
+
+    .key:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #247c86;
+    }
+
+    .key.clear:active {
+      box-shadow: 0 3px 0 #a46d18;
+    }
+
+    .result-banner {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      width: min(680px, calc(100vw - 32px));
+      padding: 24px;
+      border: 7px solid var(--ink);
+      border-radius: 24px;
+      background: #fff8e8;
+      box-shadow: 0 18px 0 var(--shadow);
+      text-align: center;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .result-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      animation: bannerPop 0.34s cubic-bezier(.2, 1.3, .35, 1) both;
+    }
+
+    .result-banner strong {
+      display: block;
+      font-size: clamp(34px, 5vw, 68px);
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .result-banner span {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 900;
+    }
+
+    @keyframes questionDropIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes scoreBump {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.18) rotate(2deg);
+      }
+    }
+
+    @keyframes floatScore {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -20%) scale(0.75);
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -170%) scale(1.22);
+      }
+    }
+
+    @keyframes missFade {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -40%) scale(0.8);
+      }
+      25% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, 24%) scale(1);
+      }
+    }
+
+    @keyframes sparkFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.4);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(1.15);
+      }
+    }
+
+    @keyframes bannerPop {
+      0% {
+        transform: translate(-50%, -50%) scale(0.72) rotate(-2deg);
+      }
+      70% {
+        transform: translate(-50%, -50%) scale(1.05) rotate(1deg);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1) rotate(0);
+      }
+    }
+
+    @media (max-width: 1040px) {
+      .topbar {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+
+      .mascot {
+        display: none;
+      }
+
+      .controls {
+        grid-template-columns: repeat(3, minmax(120px, 1fr));
+        width: 100%;
+      }
+
+      .start-btn {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .arena {
+        grid-template-columns: 1fr;
+      }
+
+      .player,
+      .arena {
+        min-height: auto;
+      }
+
+      .fall-zone {
+        min-height: 330px;
+      }
+
+      .question {
+        height: 68px;
+        min-width: 132px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="topbar" aria-label="比赛设置">
+      <div class="mascot" aria-hidden="true"></div>
+      <h1>双人术行</h1>
+      <form class="controls" id="settings">
+        <label>运算
+          <select id="operation">
+            <option value="mix">加减乘除</option>
+            <option value="+">加法</option>
+            <option value="-">减法</option>
+            <option value="*">乘法</option>
+            <option value="/">除法</option>
+          </select>
+        </label>
+        <label>数字范围
+          <select id="range">
+            <option value="5">5以内</option>
+            <option value="10" selected>10以内</option>
+            <option value="20">20以内</option>
+            <option value="50">50以内</option>
+            <option value="100">100以内</option>
+          </select>
+        </label>
+        <label>题目数量
+          <input id="questionCount" type="number" min="1" max="99" value="12" />
+        </label>
+        <label>倒计时
+          <input id="duration" type="number" min="10" max="600" step="5" value="60" />
+        </label>
+        <label>下落速度
+          <input id="speed" type="number" min="35" max="260" step="5" value="95" />
+        </label>
+        <label>答题位数
+          <input id="answerLimit" type="number" min="1" max="5" value="3" />
+        </label>
+        <button class="start-btn" type="button" id="startBtn">比赛开始</button>
+      </form>
+    </section>
+
+    <section class="arena" id="arena">
+      <article class="player one" data-player="0">
+        <header class="player-head">
+          <input class="name-input" id="name0" value="玩家一" aria-label="玩家一姓名" />
+          <div class="score" id="score0">0</div>
+        </header>
+        <div class="timer-strip">剩余 <span class="timer-pill" id="time0">60</span> 秒</div>
+        <div class="fall-zone" id="zone0" aria-label="玩家一算题区"></div>
+        <div class="keypad" data-player="0" aria-label="玩家一数字键盘"></div>
+      </article>
+
+      <article class="player two" data-player="1">
+        <header class="player-head">
+          <input class="name-input" id="name1" value="玩家二" aria-label="玩家二姓名" />
+          <div class="score" id="score1">0</div>
+        </header>
+        <div class="timer-strip">剩余 <span class="timer-pill" id="time1">60</span> 秒</div>
+        <div class="fall-zone" id="zone1" aria-label="玩家二算题区"></div>
+        <div class="keypad" data-player="1" aria-label="玩家二数字键盘"></div>
+      </article>
+    </section>
+  </main>
+
+  <aside class="result-banner" id="resultBanner" aria-live="polite">
+    <strong id="resultTitle">比赛结束</strong>
+    <span id="resultText"></span>
+  </aside>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const settings = {
+      operation: $("operation"),
+      range: $("range"),
+      questionCount: $("questionCount"),
+      duration: $("duration"),
+      speed: $("speed"),
+      answerLimit: $("answerLimit"),
+      startBtn: $("startBtn"),
+      arena: $("arena"),
+      resultBanner: $("resultBanner"),
+      resultTitle: $("resultTitle"),
+      resultText: $("resultText"),
+    };
+
+    const players = [0, 1].map((id) => ({
+      id,
+      nameInput: $(`name${id}`),
+      scoreEl: $(`score${id}`),
+      timeEl: $(`time${id}`),
+      zone: $(`zone${id}`),
+      panel: document.querySelector(`.player[data-player="${id}"]`),
+      score: 0,
+      completed: 0,
+      input: "",
+      question: null,
+      el: null,
+      y: 0,
+      flashUntil: 0,
+    }));
+
+    const game = {
+      running: false,
+      ended: false,
+      animationId: 0,
+      timerId: 0,
+      lastFrame: 0,
+      remaining: 60,
+      usedCurrentText: new Set(),
+      audio: null,
+      needsReset: false,
+    };
+
+    function audioContext() {
+      if (!game.audio) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return null;
+        game.audio = new AudioContext();
+      }
+      if (game.audio.state === "suspended") game.audio.resume();
+      return game.audio;
+    }
+
+    function playTone(type) {
+      const ctx = audioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      const presets = {
+        tap: { wave: "square", tones: [520], volume: 0.035, length: 0.055 },
+        clear: { wave: "triangle", tones: [260], volume: 0.035, length: 0.08 },
+        start: { wave: "triangle", tones: [392, 523, 659], volume: 0.055, length: 0.28 },
+        right: { wave: "triangle", tones: [660, 880, 1180], volume: 0.07, length: 0.24 },
+        miss: { wave: "sawtooth", tones: [170, 110], volume: 0.045, length: 0.16 },
+        end: { wave: "triangle", tones: [523, 659, 784, 1046], volume: 0.065, length: 0.38 },
+      };
+      const preset = presets[type] || presets.tap;
+      osc.type = preset.wave;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(preset.volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + preset.length);
+      preset.tones.forEach((tone, index) => {
+        osc.frequency.setValueAtTime(tone, now + index * preset.length / preset.tones.length);
+      });
+      osc.start(now);
+      osc.stop(now + preset.length + 0.02);
+    }
+
+    function buildKeypads() {
+      document.querySelectorAll(".keypad").forEach((pad) => {
+        const playerId = Number(pad.dataset.player);
+        pad.innerHTML = "";
+        for (let n = 1; n <= 9; n += 1) {
+          pad.appendChild(makeKey(String(n), playerId));
+        }
+        pad.appendChild(makeKey("清", playerId, true));
+        pad.appendChild(makeKey("0", playerId));
+      });
+    }
+
+    function makeKey(label, playerId, clear = false) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = clear ? "key clear" : "key";
+      button.textContent = label;
+      button.addEventListener("click", () => handleInput(playerId, clear ? "clear" : label));
+      return button;
+    }
+
+    function getConfig() {
+      return {
+        operation: settings.operation.value,
+        range: clamp(Number(settings.range.value), 5, 100),
+        questionCount: clamp(Number(settings.questionCount.value), 1, 99),
+        duration: clamp(Number(settings.duration.value), 10, 600),
+        speed: clamp(Number(settings.speed.value), 35, 260),
+        answerLimit: clamp(Number(settings.answerLimit.value), 1, 5),
+      };
+    }
+
+    function clamp(value, min, max) {
+      if (Number.isNaN(value)) return min;
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function startGame() {
+      stopLoops();
+      playTone("start");
+      const config = getConfig();
+      game.running = true;
+      game.ended = false;
+      game.needsReset = true;
+      game.remaining = config.duration;
+      game.lastFrame = performance.now();
+      game.usedCurrentText.clear();
+      document.body.classList.remove("game-ended");
+      settings.arena.classList.remove("tie");
+      settings.resultBanner.classList.remove("show");
+      settings.startBtn.textContent = "重新设定游戏";
+
+      players.forEach((player) => {
+        player.score = 0;
+        player.completed = 0;
+        player.input = "";
+        player.question = null;
+        player.y = 0;
+        player.flashUntil = 0;
+        player.scoreEl.textContent = "0";
+        player.timeEl.textContent = String(config.duration);
+        player.panel.classList.remove("winner", "loser");
+        player.zone.innerHTML = "";
+        spawnQuestion(player, config);
+      });
+
+      game.timerId = window.setInterval(() => {
+        game.remaining -= 1;
+        players.forEach((player) => {
+          player.timeEl.textContent = String(Math.max(0, game.remaining));
+        });
+        if (game.remaining <= 0) {
+          endGame();
+        }
+      }, 1000);
+
+      game.animationId = requestAnimationFrame(tick);
+    }
+
+    function resetToSettings() {
+      stopLoops();
+      game.running = false;
+      game.ended = false;
+      game.needsReset = false;
+      game.usedCurrentText.clear();
+      settings.startBtn.textContent = "比赛开始";
+      settings.resultBanner.classList.remove("show");
+      settings.arena.classList.remove("tie");
+      document.body.classList.remove("game-ended");
+
+      const config = getConfig();
+      players.forEach((player) => {
+        player.score = 0;
+        player.completed = 0;
+        player.input = "";
+        player.question = null;
+        player.el = null;
+        player.y = 0;
+        player.flashUntil = 0;
+        player.scoreEl.textContent = "0";
+        player.timeEl.textContent = String(config.duration);
+        player.panel.classList.remove("winner", "loser");
+        player.zone.innerHTML = "";
+      });
+    }
+
+    function stopLoops() {
+      cancelAnimationFrame(game.animationId);
+      clearInterval(game.timerId);
+    }
+
+    function endGame() {
+      if (game.ended) return;
+      game.running = false;
+      game.ended = true;
+      stopLoops();
+      document.body.classList.add("game-ended");
+      playTone("end");
+
+      const [left, right] = players;
+      const leftName = left.nameInput.value.trim() || "玩家一";
+      const rightName = right.nameInput.value.trim() || "玩家二";
+      if (left.score === right.score) {
+        settings.arena.classList.add("tie");
+        settings.resultTitle.textContent = "平局！";
+        settings.resultText.textContent = `${leftName} ${left.score} 分，${rightName} ${right.score} 分`;
+      } else {
+        const winner = left.score > right.score ? left : right;
+        const loser = left.score > right.score ? right : left;
+        winner.panel.classList.add("winner");
+        loser.panel.classList.add("loser");
+        settings.resultTitle.textContent = `${winner.nameInput.value.trim() || `玩家${winner.id + 1}`} 获胜！`;
+        settings.resultText.textContent = `${leftName} ${left.score} 分，${rightName} ${right.score} 分`;
+      }
+
+      settings.resultBanner.classList.add("show");
+    }
+
+    function tick(now) {
+      if (!game.running) return;
+      const config = getConfig();
+      const delta = Math.min(48, now - game.lastFrame) / 1000;
+      game.lastFrame = now;
+
+      players.forEach((player) => {
+        if (!player.question || !player.el) return;
+        player.y += config.speed * delta;
+        player.el.style.setProperty("--q-y", `${player.y}px`);
+        player.el.style.transform = `translate(-50%, ${player.y}px)`;
+        player.el.classList.toggle("correct", now < player.flashUntil);
+
+        const bottom = player.y + player.el.offsetHeight;
+        if (bottom > player.zone.clientHeight) {
+          player.completed += 1;
+          showMiss(player);
+          playTone("miss");
+          spawnQuestion(player, config);
+          endIfAllQuestionsDone();
+        }
+      });
+
+      game.animationId = requestAnimationFrame(tick);
+    }
+
+    function spawnQuestion(player, config) {
+      if (player.completed >= config.questionCount) {
+        player.zone.innerHTML = "";
+        player.question = null;
+        player.el = null;
+        return;
+      }
+
+      if (player.question) {
+        game.usedCurrentText.delete(player.question.text);
+      }
+
+      player.input = "";
+      player.y = 0;
+      player.question = createUniqueQuestion(config);
+      game.usedCurrentText.add(player.question.text);
+      player.zone.innerHTML = "";
+      player.el = document.createElement("div");
+      player.el.className = "question";
+      player.el.innerHTML = `<span>${player.question.text}</span><span>=</span><span class="typed"></span>`;
+      player.zone.appendChild(player.el);
+      syncTyped(player);
+    }
+
+    function createUniqueQuestion(config) {
+      let question = null;
+      for (let tries = 0; tries < 200; tries += 1) {
+        question = createQuestion(config);
+        if (!game.usedCurrentText.has(question.text)) return question;
+      }
+      return question;
+    }
+
+    function createQuestion(config) {
+      const operations = config.operation === "mix" ? ["+", "-", "*", "/"] : [config.operation];
+      const op = operations[Math.floor(Math.random() * operations.length)];
+      const max = config.range;
+      let a = randomInt(0, max);
+      let b = randomInt(0, max);
+      let answer = 0;
+
+      if (op === "+") {
+        answer = a + b;
+      }
+
+      if (op === "-") {
+        if (b > a) [a, b] = [b, a];
+        answer = a - b;
+      }
+
+      if (op === "*") {
+        a = randomInt(0, max);
+        b = randomInt(0, Math.min(12, max));
+        answer = a * b;
+      }
+
+      if (op === "/") {
+        b = randomInt(1, Math.max(1, Math.min(12, max)));
+        answer = randomInt(0, Math.floor(max / b));
+        a = answer * b;
+      }
+
+      return {
+        text: `${a}${op}${b}`,
+        answer,
+      };
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function handleInput(playerId, value) {
+      if (!game.running) return;
+      const player = players[playerId];
+      const config = getConfig();
+      if (!player.question) return;
+
+      if (value === "clear") {
+        playTone("clear");
+        player.input = "";
+        syncTyped(player);
+        return;
+      }
+
+      if (player.input.length >= config.answerLimit) return;
+      playTone("tap");
+      if (player.input === "0") player.input = value;
+      else player.input += value;
+      syncTyped(player);
+
+      if (Number(player.input) === player.question.answer) {
+        player.score += 1;
+        player.completed += 1;
+        player.scoreEl.textContent = String(player.score);
+        player.scoreEl.classList.remove("bump");
+        void player.scoreEl.offsetWidth;
+        player.scoreEl.classList.add("bump");
+        player.flashUntil = performance.now() + 140;
+        playTone("right");
+        showScorePop(player);
+        showSparks(player);
+        window.setTimeout(() => {
+          if (game.running) {
+            spawnQuestion(player, getConfig());
+            endIfAllQuestionsDone();
+          }
+        }, 130);
+      }
+    }
+
+    function endIfAllQuestionsDone() {
+      const config = getConfig();
+      if (players.every((player) => player.completed >= config.questionCount)) {
+        endGame();
+      }
+    }
+
+    function syncTyped(player) {
+      if (!player.el) return;
+      const typed = player.el.querySelector(".typed");
+      typed.textContent = player.input || "?";
+    }
+
+    function showScorePop(player) {
+      const pop = document.createElement("div");
+      pop.className = "float-score";
+      pop.textContent = "+1";
+      player.zone.appendChild(pop);
+      window.setTimeout(() => pop.remove(), 760);
+    }
+
+    function showMiss(player) {
+      const miss = document.createElement("div");
+      miss.className = "miss-mark";
+      miss.textContent = "漏答";
+      player.zone.appendChild(miss);
+      window.setTimeout(() => miss.remove(), 620);
+    }
+
+    function showSparks(player) {
+      for (let i = 0; i < 10; i += 1) {
+        const spark = document.createElement("i");
+        const angle = (Math.PI * 2 * i) / 10;
+        const distance = 54 + Math.random() * 42;
+        spark.className = "spark";
+        spark.style.setProperty("--x", `${46 + Math.random() * 8}%`);
+        spark.style.setProperty("--y", `${40 + Math.random() * 14}%`);
+        spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+        spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+        player.zone.appendChild(spark);
+        window.setTimeout(() => spark.remove(), 680);
+      }
+    }
+
+    settings.startBtn.addEventListener("click", () => {
+      if (game.needsReset) {
+        resetToSettings();
+      } else {
+        startGame();
+      }
+    });
+    buildKeypads();
+    players.forEach((player) => {
+      player.timeEl.textContent = settings.duration.value;
+    });
+    settings.duration.addEventListener("input", () => {
+      if (!game.running) {
+        players.forEach((player) => {
+          player.timeEl.textContent = String(clamp(Number(settings.duration.value), 10, 600));
+        });
+      }
+    });
+  </script>
+</body>
+</html>
